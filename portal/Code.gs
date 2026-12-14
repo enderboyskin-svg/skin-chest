@@ -2,7 +2,7 @@
  * Skin Chest: penghubung antara web (index.html) dan Google Drive pemilik.
  *
  * Semua fungsi tanpa garis bawah di akhir namanya bisa dipanggil dari luar,
- * jadi hanya ada tiga: doGet, api (wajib kode akses), dan setup (hanya pemilik).
+ * jadi hanya ada tiga: doGet, api (wajib kode akses), dan setup (hanya pemilik). Ditambah doPost, yaitu pintu ke api untuk web di GitHub Pages.
  * Izin yang diminta hanya drive.file: skrip ini cuma bisa membuka file yang ia buat sendiri.
  */
 const DRIVE = "https://www.googleapis.com/drive/v3/files";
@@ -224,3 +224,4 @@ function result_(res) {
 function drive_(method, url, body) { return result_(UrlFetchApp.fetchAll([request_(method, url, body)])[0]); }
 function sendFile_(id, meta, mime, base64) { return result_(UrlFetchApp.fetchAll([uploadRequest_(id, meta, mime, base64)])[0]); }
 function makeFolder_(name, parent) { return drive_("post", DRIVE + "?fields=id", Object.assign({ name: name, mimeType: FOLDER }, parent ? { parents: [parent] } : {})).id; }
+function doPost(e) { return ContentService.createTextOutput(api(e.postData.contents)).setMimeType(ContentService.MimeType.JSON); }

@@ -2,9 +2,10 @@
 
 Web database skin Minecraft untuk tim studio: library bersama, level per skin, preview 3D, file 64×64, editor, dan unduhan PNG/ZIP.
 
-- **Portal tim (Google Drive):** https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
+- **Web tim:** https://enderboyskin-svg.github.io/skin-chest/
+- Link cadangan (langsung dari Google, tampilan bisa lebih lama): https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
 - Web lama (artifact Claude): https://claude.ai/artifact/2WvqyYKRE6jnJNq498rrxG
-- Salinan kode (GitHub, private): https://github.com/enderboyskin-svg/skin-chest
+- Kode (GitHub, public): https://github.com/enderboyskin-svg/skin-chest
 - Rancangan lengkap: `BLUEPRINT.md`
 - Aturan untuk Claude Code: `CLAUDE.md`
 
@@ -49,8 +50,8 @@ Portal adalah versi web yang menyimpan skin di Google Drive pemilik. Tim cukup m
 - **Perubahan teman** muncul dalam sekitar 30 detik.
 - **Halaman Google error saat dibuka:** biasanya karena login ke beberapa akun Google sekaligus. Coba buka di jendela incognito.
 
-## Memperbarui salinan di GitHub
-GitHub tidak ikut berubah otomatis. Setelah ada perubahan yang sudah di-commit:
+## Memperbarui web lewat GitHub
+Web tim tayang dari GitHub, jadi mengunggah `index.html` berarti memperbarui web tim (muncul dalam beberapa menit). GitHub tidak ikut berubah otomatis. Setelah ada perubahan yang sudah di-commit:
 1. Buka https://github.com/enderboyskin-svg/skin-chest/upload/main dan pastikan sudah login.
 2. Seret file yang berubah dari folder `skin-chest` ke kotak unggah.
 3. Tulis pesan singkat, lalu klik **Commit changes**. File dengan nama yang sama diganti versi barunya, dan versi lama tetap ada di riwayat.

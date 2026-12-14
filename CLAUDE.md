@@ -47,23 +47,24 @@ Data skin di database **tidak** ikut berubah saat halaman diterbitkan ulang. Jan
 
 ## Portal tim (Google Apps Script dan Google Drive)
 - Pemilik memilih portal ini supaya tim bisa mengedit tanpa akun Claude. Artifact Claude dibiarkan apa adanya sampai pemilik memutuskan lain.
-- Link portal: https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
+- Web tim dibuka dari GitHub Pages: https://enderboyskin-svg.github.io/skin-chest/ (branch `main`, folder root). Di alamat `.github.io`, `index.html` memanggil `doPost` di Apps Script lewat `Portal.API`.
+- Link Apps Script (API, sekaligus link cadangan): https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
 - Proyek Apps Script bernama "Skin Chest" di akun Google pemilik (script.google.com).
 - Menempel kode ke editor Google harus dilakukan pemilik (`Cmd + A`, `Cmd + V`), karena browser bawaan memblokir tempelan dari Claude. Claude menyalin filenya ke clipboard dulu, minta satu tempelan per langkah, lalu mencocokkan sidik jari isinya. Jangan memberi pemilik perintah terminal untuk disalin.
 - Setelah menjalankan `setup`, jangan membaca Execution log, karena kode pemilik tampil di sana.
-- Memasang perubahan: salin `index.html` dan `portal/Code.gs` ke proyek Apps Script, lalu **Deploy > Manage deployments > Edit > New version**. Jangan membuat deployment baru, karena link tim akan berubah.
-- Fungsi di `Code.gs` tanpa garis bawah di akhir namanya bisa dipanggil siapa pun yang punya link. Hanya `doGet`, `api`, dan `setup` yang boleh begitu. Fungsi lain wajib berakhiran `_`.
+- Memasang perubahan `portal/Code.gs`: salin ke proyek Apps Script (perubahan tampilan cukup lewat GitHub), lalu **Deploy > Manage deployments > Edit > New version**. Jangan membuat deployment baru, karena link tim akan berubah.
+- Fungsi di `Code.gs` tanpa garis bawah di akhir namanya bisa dipanggil siapa pun yang punya link. Hanya `doGet`, `doPost`, `api`, dan `setup` yang boleh begitu. Fungsi lain wajib berakhiran `_`.
 - Semua aksi data lewat `api`, yang memeriksa kode akses di server. Jangan mengandalkan pemeriksaan di `index.html`.
 - Izin Drive tetap `drive.file` (hanya file buatan skrip ini). Jangan diperluas tanpa persetujuan pemilik.
 - Jangan menulis kode akses, ID folder, atau isi Script Properties di file proyek, commit, atau chat.
 - `save` memakai nomor `rev`: kalau skin sudah diubah orang lain, server menolak. Jangan dihapus, karena ini yang mencegah kerja tim saling menimpa.
 
 ## Salinan kode di GitHub
-- Repo: https://github.com/enderboyskin-svg/skin-chest (private, branch `main`). Jangan mengubahnya jadi public tanpa izin pemilik.
+- Repo: https://github.com/enderboyskin-svg/skin-chest (public atas permintaan pemilik, branch `main`). Semua isinya bisa dibaca siapa saja, jadi jangan pernah memasukkan kode akses, email, atau data tim.
 - Pemilik memilih mengunggah lewat web GitHub. Mac ini tidak memakai GitHub CLI atau GitHub Desktop.
 - Riwayat commit di Mac dan di GitHub terpisah, dan repo lokal tidak punya `remote`. Jangan `git push` atau menyambungkan keduanya tanpa persetujuan pemilik.
 - Cara memperbarui: buka halaman `/upload/main` di repo itu, pemilik menyeret file yang berubah, lalu commit di halaman tersebut.
-- Mengunggah ke GitHub tidak menerbitkan web tim.
+- Mengunggah `index.html` ke GitHub langsung menerbitkan web tim lewat GitHub Pages. Tes dulu sebelum mengunggah.
 
 ## Aturan kode yang wajib dijaga
 - Data dari database atau file ditampilkan dengan `textContent`, atau di-escape lewat fungsi `esc()` sebelum masuk ke HTML.

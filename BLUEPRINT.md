@@ -195,7 +195,8 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 | 13 | Git di Mac dan salinan kode di GitHub (repo private) | Selesai |
 | 14 | Portal tim: kode akses dan penyimpanan Google Drive (kode dan tes di laptop) | Selesai |
 | 15 | Pasang portal di akun Google pemilik dan tes dengan Drive sungguhan | Selesai |
-| 16 | Pindahkan Enderboy ke portal, buat kode anggota, bagikan link ke tim | Belum |
+| 16 | Web tim tayang dari GitHub Pages, data tetap di Google Drive | Berjalan |
+| 17 | Pindahkan Enderboy ke portal, buat kode anggota, bagikan link ke tim | Belum |
 
 ## 10. Catatan keputusan
 
@@ -213,6 +214,7 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Tim memakai portal Google Apps Script dengan data di Google Drive pemilik, karena tim perlu bisa mengedit tanpa akun Claude. Pilihan lain yang tidak diambil: hosting sendiri dengan Supabase, dan tetap di artifact Claude.
 - 14-12-2026 Akses portal memakai kode per anggota yang bisa dicabut satu per satu. Yang disimpan hanya sidik jari kodenya. Semua anggota boleh menambah, mengedit, dan menghapus skin; hanya pemilik yang mengatur anggota.
 - 14-12-2026 Data utama portal satu file `_skin-chest-data.json` supaya web cepat dibuka. PNG per level di folder skin adalah salinannya.
+- 14-12-2026 Web tim dibuka dari GitHub Pages dan repo dijadikan public, karena pemilik ingin semuanya dari GitHub. Nama alamat bawaan GitHub dipakai apa adanya. Skin tetap di Google Drive dan tetap dikunci kode akses.
 
 ## 11. Catatan perubahan
 
@@ -225,3 +227,4 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Tahap 13: git disiapkan di folder proyek dengan commit pertama, lalu kelima file diunggah ke repo private GitHub. Kode `index.html` tidak berubah.
 - 14-12-2026 Tahap 14: `portal/Code.gs` dibuat, `index.html` mendapat layar kode akses, jendela Team, sinkronisasi tiap 30 detik, dan perlindungan saat dua orang mengubah skin yang sama. Dites dengan Drive tiruan di laptop.
 - 14-12-2026 Tahap 15: portal versi 1 terbit di Google Apps Script. Masuk, simpan, muat ulang, dan hapus skin sudah dites dengan Drive sungguhan.
+- 14-12-2026 Tahap 16: `index.html` bisa memakai Google Drive dari alamat GitHub Pages, dan `Code.gs` mendapat `doPost` (terbitan versi 2).

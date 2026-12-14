@@ -914,14 +914,18 @@ const Store = {
   }
 };
 
-/* ================= portal: the Google Drive version, served by portal/Code.gs ================= */
+/* ================= portal: the Google Drive version. Opened from GitHub Pages, or from Google itself ================= */
 const Portal = {
-  on: !!(window.google && google.script && google.script.run), code: "", me: null, rev: -1, timer: 0, polling: false, writes: 0, KEY: "skinchest.code", EVERY: 30000,
+  API: "https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec",
+  inGoogle: !!(window.google && google.script && google.script.run), on: !!(window.google && google.script && google.script.run) || location.hostname.endsWith(".github.io"), code: "", me: null, rev: -1, timer: 0, polling: false, writes: 0, KEY: "skinchest.code", EVERY: 30000,
   call(action, data){
     return new Promise((res, rej) => {
       const bad = (code, message) => rej(Object.assign(new Error(message), { code }));
-      google.script.run.withSuccessHandler(t => { let r; try { r = JSON.parse(t); } catch(e){ bad("offline", "Can't reach Google Drive."); return; } r.ok ? res(r.data) : bad(r.code, r.message); })
-        .withFailureHandler(() => bad("offline", "Can't reach Google Drive. Check your connection.")).api(JSON.stringify({ code: this.code, action, data }));
+      const body = JSON.stringify({ code: this.code, action, data });
+      const done = t => { let r; try { r = JSON.parse(t); } catch(e){ bad("offline", "Can't reach Google Drive."); return; } r.ok ? res(r.data) : bad(r.code, r.message); };
+      const fail = () => bad("offline", "Can't reach Google Drive. Check your connection.");
+      if (this.inGoogle) google.script.run.withSuccessHandler(done).withFailureHandler(fail).api(body);
+      else fetch(this.API, { method: "POST", body, credentials: "omit" }).then(r => r.text()).then(done, fail); // plain text body, so no CORS preflight
     });
   },
   remember(code){ for (const s of ["localStorage", "sessionStorage"]) try { window[s].removeItem(this.KEY); } catch(e){}
