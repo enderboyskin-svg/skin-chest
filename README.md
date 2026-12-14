@@ -2,7 +2,8 @@
 
 Web database skin Minecraft untuk tim studio: library bersama, level per skin, preview 3D, file 64×64, editor, dan unduhan PNG/ZIP.
 
-- Web tim (artifact Claude): https://claude.ai/artifact/2WvqyYKRE6jnJNq498rrxG
+- **Portal tim (Google Drive):** https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
+- Web lama (artifact Claude): https://claude.ai/artifact/2WvqyYKRE6jnJNq498rrxG
 - Salinan kode (GitHub, private): https://github.com/enderboyskin-svg/skin-chest
 - Rancangan lengkap: `BLUEPRINT.md`
 - Aturan untuk Claude Code: `CLAUDE.md`
@@ -11,6 +12,8 @@ Web database skin Minecraft untuk tim studio: library bersama, level per skin, p
 | File | Gunanya |
 |---|---|
 | `index.html` | Seluruh web dalam satu file |
+| `portal/Code.gs` | Penghubung antara web dan Google Drive (dipasang di Google Apps Script) |
+| `portal/appsscript.json` | Pengaturan izin untuk Google Apps Script |
 | `BLUEPRINT.md` | Rancangan, keputusan, dan riwayat perubahan |
 | `CLAUDE.md` | Aturan kerja yang dibaca Claude Code setiap sesi |
 | `README.md` | Panduan ini |
@@ -33,6 +36,18 @@ Kalau Claude Code bilang tidak bisa menerbitkan langsung: buka chat Claude biasa
 
 Sebelum menutup sesi, ketik:
 `Sebelum selesai, perbarui README.md, CLAUDE.md, dan Catatan perubahan di BLUEPRINT.md sesuai perubahan hari ini, lalu commit.`
+
+## Portal tim (Google Drive)
+Portal adalah versi web yang menyimpan skin di Google Drive pemilik. Tim cukup membuka link dan memasukkan kode akses.
+
+- **Menambah anggota:** masuk dengan kode pemilik, klik **Team**, tulis nama, lalu **Create access code**. Kodenya hanya tampil sekali, jadi langsung kirim ke orangnya.
+- **Mencabut akses:** buka **Team**, lalu **Remove** di nama orang itu. Kodenya langsung tidak berlaku.
+- **Kode pemilik hilang:** buka proyek di script.google.com, pilih fungsi `setup`, lalu **Run**. Kode baru muncul di Execution log dan kode lama tidak berlaku lagi.
+- **Di Google Drive:** semua ada di folder **Skin Chest**, satu folder per skin berisi PNG setiap level. PNG itu salinan untuk dilihat dan diambil. Mengubah atau menambah file langsung di Drive tidak mengubah isi web, jadi selalu ubah lewat web.
+- **Jangan hapus** file `_skin-chest-data.json`. Itu data utama portal.
+- **Cadangan:** setiap hari ada perubahan, satu salinan data disimpan di folder `_Backups` (14 salinan terakhir).
+- **Perubahan teman** muncul dalam sekitar 30 detik.
+- **Halaman Google error saat dibuka:** biasanya karena login ke beberapa akun Google sekaligus. Coba buka di jendela incognito.
 
 ## Memperbarui salinan di GitHub
 GitHub tidak ikut berubah otomatis. Setelah ada perubahan yang sudah di-commit:

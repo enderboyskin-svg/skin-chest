@@ -15,12 +15,15 @@ Skin Chest adalah web database skin Minecraft untuk tim studio. Isinya landing a
 ```
 skin-chest/
   index.html      seluruh web: HTML, CSS, dan JS dalam satu file
+  portal/
+    Code.gs          penghubung ke Google Drive (Google Apps Script)
+    appsscript.json  izin dan pengaturan Apps Script
   BLUEPRINT.md    rancangan, keputusan, dan catatan perubahan
   CLAUDE.md       file ini
   README.md       panduan untuk pemilik
   .gitignore
 ```
-- Semua kode ada di `index.html`. Jangan memecahnya jadi banyak file atau memakai framework atau build tool tanpa persetujuan pemilik. File ini harus tetap bisa dipublikasikan sebagai satu halaman artifact Claude.
+- Semua kode tampilan ada di `index.html`. File yang sama dipakai di tiga tempat: mode lokal, artifact Claude, dan portal Google Drive. `Store` memilih tempat simpan sendiri. Jangan memecahnya jadi banyak file atau memakai framework atau build tool tanpa persetujuan pemilik. File ini harus tetap bisa dipublikasikan sebagai satu halaman artifact Claude.
 - Urutan di dalam `index.html`: `<style>` dasar, lalu landing (HTML dan script landing), lalu app shell, Library, Detail, New skin, Editor, dan terakhir satu `<script>` utama.
 - Bagian di script utama ditandai komentar `/* ================= nama ================= */` (utilities, skin layout, 3D renderer, store, downloads, library, detail, editor, routing).
 
@@ -41,6 +44,19 @@ Cara menerbitkan setelah `index.html` berubah:
 - Kalau alat itu tidak ada: beri tahu pemilik untuk membuka chat Claude biasa, melampirkan `index.html`, lalu menulis: "Terbitkan file ini ke artifact Skin Chest milikku."
 
 Data skin di database **tidak** ikut berubah saat halaman diterbitkan ulang. Jangan pernah menghapus atau menimpa data di database tanpa izin pemilik.
+
+## Portal tim (Google Apps Script dan Google Drive)
+- Pemilik memilih portal ini supaya tim bisa mengedit tanpa akun Claude. Artifact Claude dibiarkan apa adanya sampai pemilik memutuskan lain.
+- Link portal: https://script.google.com/macros/s/AKfycbxcDvCOolQUv25xI8vDVpQibK3wXARcbDw87HEA1yt2qiombeIuBzgBpY5NUDkuu0EB/exec
+- Proyek Apps Script bernama "Skin Chest" di akun Google pemilik (script.google.com).
+- Menempel kode ke editor Google harus dilakukan pemilik (`Cmd + A`, `Cmd + V`), karena browser bawaan memblokir tempelan dari Claude. Claude menyalin filenya ke clipboard dulu, minta satu tempelan per langkah, lalu mencocokkan sidik jari isinya. Jangan memberi pemilik perintah terminal untuk disalin.
+- Setelah menjalankan `setup`, jangan membaca Execution log, karena kode pemilik tampil di sana.
+- Memasang perubahan: salin `index.html` dan `portal/Code.gs` ke proyek Apps Script, lalu **Deploy > Manage deployments > Edit > New version**. Jangan membuat deployment baru, karena link tim akan berubah.
+- Fungsi di `Code.gs` tanpa garis bawah di akhir namanya bisa dipanggil siapa pun yang punya link. Hanya `doGet`, `api`, dan `setup` yang boleh begitu. Fungsi lain wajib berakhiran `_`.
+- Semua aksi data lewat `api`, yang memeriksa kode akses di server. Jangan mengandalkan pemeriksaan di `index.html`.
+- Izin Drive tetap `drive.file` (hanya file buatan skrip ini). Jangan diperluas tanpa persetujuan pemilik.
+- Jangan menulis kode akses, ID folder, atau isi Script Properties di file proyek, commit, atau chat.
+- `save` memakai nomor `rev`: kalau skin sudah diubah orang lain, server menolak. Jangan dihapus, karena ini yang mencegah kerja tim saling menimpa.
 
 ## Salinan kode di GitHub
 - Repo: https://github.com/enderboyskin-svg/skin-chest (private, branch `main`). Jangan mengubahnya jadi public tanpa izin pemilik.

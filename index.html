@@ -328,6 +328,8 @@ main{flex:1}
       <a class="px" href="#editor" id="tabEd" style="display:inline-flex;align-items:center;text-decoration:none">Editor</a>
     </nav>
     <div class="status" id="status"><i></i><span>Connecting…</span></div>
+    <button class="px sm hidden" id="teamBtn">Team</button>
+    <button class="px sm hidden" id="outBtn">Sign out</button>
   </div>
 
   <main>
@@ -602,12 +604,57 @@ main{flex:1}
 </section>
   </main>
 </div>
+
+<!-- ================= PORTAL: access code and team list (Google Drive mode only) ================= -->
+<style>
+#gate,#teamDlg{position:fixed;inset:0;z-index:95;background:#2b1a40;display:grid;place-items:center;padding:12px;overflow:auto}
+#teamDlg{z-index:70;background:rgba(20,10,30,.55)}
+#gate .panel{width:min(400px,100%);padding:20px}
+#teamDlg .panel{width:min(560px,100%);padding:16px}
+#gate h2,#teamDlg h2{font:700 20px/1.1 var(--ft);margin:0 0 4px}
+#gate form,#teamDlg form{display:grid;gap:10px;margin-top:14px}
+#gate .keep{display:flex;gap:8px;align-items:center;font-size:14px}
+#gate .keep input{width:20px;height:20px;accent-color:var(--acc)}
+.msg{color:#8f1a13;margin:0;font-size:14px}
+.team{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.team li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pan2);padding:6px 10px}
+.team b{flex:1;overflow-wrap:anywhere}
+.codebox{background:#e9dcff;padding:10px;margin-top:12px;display:grid;gap:6px}
+.codebox input{font:700 16px/1 ui-monospace,Menlo,monospace}
+.bar .px.sm{min-height:34px;font-size:13px}
+</style>
+<div id="gate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="panel">
+    <h2 id="gateTitle">This chest is locked</h2>
+    <p class="mut" style="margin:0">Enter the access code you got from the studio.</p>
+    <form id="gateForm">
+      <label class="efield">Access code<input id="gateCode" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="40" required></label>
+      <label class="keep"><input type="checkbox" id="gateKeep" checked>Remember me on this device</label>
+      <p class="msg" id="gateMsg" role="alert"></p>
+      <button class="px acc" id="gateGo">Unlock</button>
+    </form>
+  </div>
+</div>
+<div id="teamDlg" class="hidden" role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+  <div class="panel">
+    <div style="display:flex;gap:10px;align-items:center"><h2 id="teamTitle" style="flex:1">Team access</h2><button class="px" id="teamClose">Close ✕</button></div>
+    <p class="mut" style="margin:0">Everyone gets their own code. Remove a name to stop that code from working.</p>
+    <form id="teamForm">
+      <label class="efield">New member's name<input id="teamName" maxlength="30" required></label>
+      <button class="px acc" id="teamAdd">Create access code</button>
+    </form>
+    <div class="codebox hidden" id="codeBox"><span id="codeFor"></span><label class="efield">Access code<input id="codeOut" readonly></label><button class="px" id="codeCopy">Copy code</button></div>
+    <p class="msg" id="teamMsg" role="alert"></p>
+    <ul class="team" id="teamList"></ul>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
 {
 /* ================= utilities ================= */
 const $ = id => document.getElementById(id);
+let page = location.hash; // current view: "#library" or "#editor"
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastT = 0;
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
@@ -820,6 +867,7 @@ const Store = {
   emit(){ for (const fn of this.listeners) fn(); },
   setStatus(mode, text){ this.mode = mode; const s = $("status"); s.className = "status " + mode; s.querySelector("span").textContent = text; },
   async init(){
+    if (Portal.on){ Portal.start(); return; }
     let db = null;
     const timer = setTimeout(() => { if (this.mode === "loading") this.setStatus("loading", "Library not reachable yet…"); }, 10000);
     try { if (window.claude && typeof window.claude.use === "function") db = await window.claude.use("db"); } catch(e){ db = null; }
@@ -846,6 +894,10 @@ const Store = {
       .slice(0, MAX_LEVELS).map((l, i) => ({ name: String(l.name || ("Level " + (i+1))).slice(0, 40), png: l.png, slim: !!l.slim }));
     const body = { name: item.name, tags: item.tags || [], note: item.note || "", created: item.created || now, updated: now,
       levels, png: levels[0].png, slim: levels[0].slim };
+    if (Portal.on){
+      const r = await Portal.write("save", { item: { id: item.id, rev: item.rev, name: body.name, tags: body.tags, note: body.note, levels } });
+      this.items.set(r.item.id, r.item); this.emit(); return r.item.id;
+    }
     if (this.db){
       try {
         if (item.id){ await this.db.doc("skins/" + item.id).set(body); return item.id; }
@@ -856,10 +908,109 @@ const Store = {
     this.items.set(id, { id, ...body }); this.persistLocal(); this.emit(); return id;
   },
   async remove(id){
+    if (Portal.on){ await Portal.write("remove", { id }); this.items.delete(id); this.emit(); return; }
     if (this.db){ try { await this.db.doc("skins/" + id).delete(); } catch(e){ toast("Delete failed: " + e.code); throw e; } return; }
     this.items.delete(id); this.persistLocal(); this.emit();
   }
 };
+
+/* ================= portal: the Google Drive version, served by portal/Code.gs ================= */
+const Portal = {
+  on: !!(window.google && google.script && google.script.run), code: "", me: null, rev: -1, timer: 0, polling: false, writes: 0, KEY: "skinchest.code", EVERY: 30000,
+  call(action, data){
+    return new Promise((res, rej) => {
+      const bad = (code, message) => rej(Object.assign(new Error(message), { code }));
+      google.script.run.withSuccessHandler(t => { let r; try { r = JSON.parse(t); } catch(e){ bad("offline", "Can't reach Google Drive."); return; } r.ok ? res(r.data) : bad(r.code, r.message); })
+        .withFailureHandler(() => bad("offline", "Can't reach Google Drive. Check your connection.")).api(JSON.stringify({ code: this.code, action, data }));
+    });
+  },
+  remember(code){ for (const s of ["localStorage", "sessionStorage"]) try { window[s].removeItem(this.KEY); } catch(e){}
+    if (code) try { ($("gateKeep").checked ? localStorage : sessionStorage).setItem(this.KEY, code); } catch(e){} },
+  async start(){
+    let saved = ""; try { saved = localStorage.getItem(this.KEY) || ""; if (!saved) saved = sessionStorage.getItem(this.KEY) || ""; } catch(e){}
+    if (!saved){ this.lock(""); return; }
+    this.code = saved;
+    try { await this.open(); } catch(e){ if (e.code === "unauthorized") this.remember(""); this.lock(e.message); $("gateCode").value = e.code === "unauthorized" ? "" : saved; }
+  },
+  lock(msg){
+    clearTimeout(this.timer); this.code = ""; this.me = null; this.rev = -1; Store.items = new Map(); Store.setStatus("loading", "Locked");
+    $("teamBtn").classList.add("hidden"); $("outBtn").classList.add("hidden"); $("teamDlg").classList.add("hidden");
+    $("gateMsg").textContent = msg; $("gate").classList.remove("hidden"); $("app").inert = true; Store.emit();
+    if (!document.getElementById("landing")) $("gateCode").focus();
+  },
+  async open(){
+    this.me = await this.call("hello");
+    $("gate").classList.add("hidden"); $("app").inert = false; $("gateCode").value = "";
+    $("outBtn").classList.remove("hidden"); $("teamBtn").classList.toggle("hidden", this.me.role !== "owner");
+    Store.setStatus("loading", "Opening Google Drive…");
+    this.poll();
+  },
+  async poll(){
+    clearTimeout(this.timer); if (this.polling || !this.code) return; this.polling = true;
+    const code = this.code, writes = this.writes; let again = false;
+    try {
+      const r = await this.call("changes", { since: this.rev });
+      if (code !== this.code) return;
+      if (writes !== this.writes){ again = true; return; } // a save happened meanwhile: this answer is already old
+      if (r.items){
+        const keep = new Set(r.ids); for (const id of Store.items.keys()) if (!keep.has(id)) Store.items.delete(id);
+        for (const s of r.items){ const mine = Store.items.get(s.id); if (!mine || mine.rev < s.rev) Store.items.set(s.id, s); }
+        this.rev = r.rev;
+      }
+      const was = Store.mode; Store.setStatus("live", "Synced with Google Drive"); if (r.items || was !== "live") Store.emit();
+    } catch(e){
+      if (code !== this.code) return;
+      if (e.code === "unauthorized"){ this.remember(""); this.lock("This access code no longer works. Ask the studio for a new one."); return; }
+      Store.setStatus("local", "Can't reach Google Drive, trying again…");
+    } finally { this.polling = false; if (this.code) this.timer = setTimeout(() => this.tick(), again ? 1500 : this.EVERY); }
+  },
+  tick(){ if (document.hidden) this.timer = setTimeout(() => this.tick(), this.EVERY); else this.poll(); },
+  async write(action, data){
+    Store.setStatus("busy", "Saving to Google Drive…"); this.writes++;
+    try { const r = await this.call(action, data); this.writes++; if (r.rev === this.rev + 1) this.rev = r.rev; Store.setStatus("live", "Synced with Google Drive"); return r; }
+    catch(e){
+      this.writes++; toast(e.message); Store.setStatus("local", "Not saved");
+      if (e.code === "unauthorized"){ this.remember(""); this.lock("This access code no longer works. Ask the studio for a new one."); }
+      else await this.poll();
+      throw e;
+    }
+  }
+};
+if (Portal.on){
+  addEventListener("skinchest:enter", () => { if (!$("gate").classList.contains("hidden")) $("gateCode").focus(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Portal.code && Portal.me) Portal.poll(); });
+  $("gateForm").onsubmit = async e => {
+    e.preventDefault(); const code = $("gateCode").value.trim(); if (!code) return;
+    $("gateGo").disabled = true; $("gateGo").textContent = "Unlocking…"; $("gateMsg").textContent = "";
+    Portal.code = code;
+    try { await Portal.open(); Portal.remember(code); } catch(err){ Portal.code = ""; $("gateMsg").textContent = err.message; $("gateCode").select(); }
+    $("gateGo").disabled = false; $("gateGo").textContent = "Unlock";
+  };
+  $("outBtn").onclick = () => { if (E.dirty && !$("outBtn").dataset.sure){ $("outBtn").dataset.sure = "1"; setTimeout(() => delete $("outBtn").dataset.sure, 4000); toast("Unsaved work in the editor. Press Sign out again to leave it."); return; }
+    Portal.remember(""); closeDetail(); openEditor(null, null, null); go("#library"); Portal.lock(""); };
+  const drawTeam = list => { const ul = $("teamList"); ul.textContent = "";
+    if (!list.length){ const li = document.createElement("li"); li.textContent = "No members yet."; ul.append(li); }
+    for (const m of list){ const li = document.createElement("li"), b = document.createElement("b"), x = document.createElement("button");
+      b.textContent = m.name; x.className = "px danger"; x.textContent = "Remove"; x.setAttribute("aria-label", "Remove " + m.name);
+      x.onclick = async () => { if (!x.dataset.sure){ x.dataset.sure = "1"; x.textContent = "Yes, remove"; return; }
+        x.disabled = true; try { drawTeam(await Portal.call("removeMember", { id: m.id })); $("codeBox").classList.add("hidden"); } catch(e){ $("teamMsg").textContent = e.message; x.disabled = false; } };
+      li.append(b, x); ul.append(li); } };
+  const loadTeam = async () => { try { drawTeam(await Portal.call("members")); } catch(e){ $("teamMsg").textContent = e.message; } };
+  const closeTeam = () => { $("teamDlg").classList.add("hidden"); $("codeOut").value = ""; $("codeBox").classList.add("hidden"); };
+  $("teamBtn").onclick = () => { $("teamMsg").textContent = ""; $("teamList").textContent = "Loading…"; $("teamDlg").classList.remove("hidden"); $("teamName").focus(); loadTeam(); };
+  $("teamClose").onclick = closeTeam;
+  addEventListener("keydown", e => { if (e.key === "Escape") closeTeam(); });
+  $("teamForm").onsubmit = async e => {
+    e.preventDefault(); $("teamAdd").disabled = true; $("teamMsg").textContent = "";
+    try { const r = await Portal.call("addMember", { name: $("teamName").value }); $("teamName").value = "";
+      $("codeFor").textContent = `Send this code to ${r.member.name}. It is shown only once.`; $("codeOut").value = r.code; $("codeBox").classList.remove("hidden"); await loadTeam(); }
+    catch(err){ $("teamMsg").textContent = err.message; }
+    $("teamAdd").disabled = false;
+  };
+  $("codeCopy").onclick = async () => { const v = $("codeOut").value; let ok = false;
+    try { await navigator.clipboard.writeText(v); ok = true; } catch(e){ $("codeOut").select(); try { ok = document.execCommand("copy"); } catch(_){} }
+    toast(ok ? "Code copied" : "Select the code and copy it by hand."); };
+}
 
 /* levels: every skin holds an ordered list; old single-PNG skins read as Level 1 */
 const MAX_LEVELS = 30;
@@ -978,7 +1129,7 @@ addEventListener("dragleave", () => { if (--dragN <= 0){ dragN = 0; $("dropzone"
 addEventListener("dragover", e => e.preventDefault());
 addEventListener("drop", e => { e.preventDefault(); dragN = 0; $("dropzone").classList.remove("on");
   const files = [...(e.dataTransfer?.files || [])]; if (!files.length) return;
-  if (location.hash === "#editor"){ loadIntoEditor(files[0]); } else addFiles(files); });
+  if (page === "#editor"){ loadIntoEditor(files[0]); } else addFiles(files); });
 
 /* ================= detail ================= */
 let detailId = null, dSkin = null;
@@ -1041,7 +1192,7 @@ async function showLevel(i){
   dSkin = await decodedLevel(l);
   $("mLvName").value = l.name;
   const when = item.updated ? new Date(item.updated).toLocaleString("en-GB", { dateStyle:"medium", timeStyle:"short" }) : "";
-  $("dInfo").textContent = `Level ${dLevel+1} of ${L.length} · ${l.slim ? "Slim (3px)" : "Classic (4px)"} · 64×64 PNG${when ? " · updated " + when : ""}`;
+  $("dInfo").textContent = `Level ${dLevel+1} of ${L.length} · ${l.slim ? "Slim (3px)" : "Classic (4px)"} · 64×64 PNG${when ? " · updated " + when : ""}${item.by ? " by " + item.by : ""}`;
   dView.setSkin(dSkin); ihover = null; redrawInsp(); readout($("readout"), dSkin.px, dSkin.slim);
   renderLevelTabs(item);
 }
@@ -1082,7 +1233,7 @@ $("lvDelYes").onclick = async () => { const it = Store.items.get(detailId); if (
   L.splice(dLevel, 1); $("lvConfirm").classList.add("hidden"); if (await saveLevels(it, L, "Level deleted")) showLevel(Math.min(dLevel, L.length - 1)); };
 $("dDel").onclick = () => $("dConfirm").classList.remove("hidden");
 $("dDelNo").onclick = () => $("dConfirm").classList.add("hidden");
-$("dDelYes").onclick = async () => { const id = detailId; closeDetail(); await Store.remove(id); toast("Skin deleted"); };
+$("dDelYes").onclick = async () => { const id = detailId; closeDetail(); try { await Store.remove(id); toast("Skin deleted"); } catch(e){} };
 
 /* ================= editor ================= */
 const E = { px: blankSkin(true), slim: true, id: null, name: "New skin", created: null, tags: [], note: "",
@@ -1215,7 +1366,7 @@ document.querySelectorAll("[data-arms]").forEach(b => b.onclick = () => {
   E.slim = slim; document.querySelectorAll("[data-arms]").forEach(x => x.setAttribute("aria-pressed", (x.dataset.arms === "slim") === slim));
   refreshEditor(); toast(slim ? "Slim arms (3px)" : "Classic arms (4px)"); });
 addEventListener("keydown", e => {
-  if (location.hash !== "#editor" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (page !== "#editor" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === "z"){ e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === "y"){ e.preventDefault(); doRedo(); return; }
@@ -1228,10 +1379,10 @@ addEventListener("keyup", e => { if (e.key === " "){ spaceDown = false; ecv.styl
 
 function openEditor(item, s, startName, lv = 0){
   E.undo = []; E.redo = []; E.dirty = false; E.level = 0; E.discardArmed = false;
-  if (item){ E.id = item.id; E.name = item.name; E.tags = tagsOf(item); E.note = item.note || ""; E.created = item.created; E.level = Math.min(lv, levelsOf(item).length - 1); }
+  if (item){ E.id = item.id; E.name = item.name; E.tags = tagsOf(item); E.note = item.note || ""; E.created = item.created; E.level = Math.min(lv, levelsOf(item).length - 1); E.base = levelsOf(item)[E.level].png; }
   else { E.id = null; E.name = startName ? startName + " copy" : "New skin"; E.tags = []; E.note = ""; E.created = null; }
   $("eName").value = E.name;
-  if (location.hash !== "#editor") location.hash = "editor";
+  if (page !== "#editor") go("#editor");
   renderEditorLevels();
   if (s) loadEditorSkin(s); else if (item) decodedLevel(levelsOf(item)[E.level]).then(loadEditorSkin); else loadEditorSkin({ px: blankSkin(true), slim: true });
 }
@@ -1243,6 +1394,7 @@ function loadEditorSkin(sk){
 }
 function renderEditorLevels(){
   const it = E.id ? Store.items.get(E.id) : null, L = it ? levelsOf(it) : [{ name: "Level 1" }];
+  if (it && L[E.level]?.png !== E.base){ const i = L.findIndex(l => l.png === E.base); if (i >= 0) E.level = i; } // follow the level if a teammate moved it
   if (E.level >= L.length) E.level = L.length - 1;
   $("eLevel").innerHTML = L.map((l, i) => `<option value="${i}">${i+1} · ${esc(l.name)}</option>`).join("");
   $("eLevel").value = String(E.level); $("eLevel").disabled = !it || L.length < 2;
@@ -1253,7 +1405,7 @@ $("eLevel").onchange = () => {
   const it = Store.items.get(E.id); const want = +$("eLevel").value; if (!it) return;
   if (E.dirty && !E.discardArmed){ E.discardArmed = true; $("eLevel").value = String(E.level);
     toast("Unsaved changes on this level. Save first, or pick the level again to discard them."); return; }
-  E.discardArmed = false; E.level = want; E.undo = []; E.redo = []; renderEditorLevels();
+  E.discardArmed = false; E.level = want; E.base = levelsOf(it)[want].png; E.undo = []; E.redo = []; renderEditorLevels();
   decodedLevel(levelsOf(it)[want]).then(loadEditorSkin);
 };
 const TEMPLATES = [
@@ -1283,7 +1435,9 @@ async function loadIntoEditor(f){
 $("eOpen").onclick = () => $("eFile").click();
 $("eFile").onchange = e => { if (e.target.files[0]) loadIntoEditor(e.target.files[0]); e.target.value = ""; };
 $("eExport").onclick = async () => saveFile(safeName($("eName").value) + ".png", await pngBlob(encodePNG(E.px)));
+let saving = false;
 async function saveEditor(mode){
+  if (saving) return; saving = true;
   const name = $("eName").value.trim() || "Untitled skin", lvName = $("eLvName").value.trim();
   const mine = { png: encodePNG(E.px), slim: E.slim };
   try {
@@ -1292,16 +1446,19 @@ async function saveEditor(mode){
       E.id = id; E.level = 0; E.name = name; E.created = null; toast("New skin saved");
     } else {
       const it = Store.items.get(E.id), L = levelsOf(it).slice();
+      // a teammate may have moved or repainted levels since this one was opened
+      let at = L[E.level]?.png === E.base ? E.level : L.findIndex(l => l.png === E.base);
+      if (at < 0){ if (mode !== "level"){ toast("A teammate changed this level. Use Save as new level to keep both."); return; } at = Math.min(E.level, L.length - 1); }
       if (mode === "level"){
         if (L.length >= MAX_LEVELS){ toast(`A skin can hold up to ${MAX_LEVELS} levels.`); return; }
-        L.splice(E.level + 1, 0, { name: lvName && lvName !== L[E.level].name ? lvName : "Level " + (L.length + 1), ...mine }); E.level += 1;
-      } else L[E.level] = { name: lvName || L[E.level].name, ...mine };
-      await Store.save({ ...it, name, levels: L }); E.name = name;
+        L.splice(at + 1, 0, { name: lvName && lvName !== L[at].name ? lvName : "Level " + (L.length + 1), ...mine }); at += 1;
+      } else L[at] = { name: lvName || L[at].name, ...mine };
+      await Store.save({ ...it, name, levels: L }); E.name = name; E.level = at;
       toast(mode === "level" ? `Saved as level ${E.level + 1}` : `Level ${E.level + 1} saved`);
     }
-    E.dirty = false; E.discardArmed = false; renderEditorLevels();
+    E.base = mine.png; E.dirty = encodePNG(E.px) !== mine.png; E.discardArmed = false; renderEditorLevels();
     $("eInfo").textContent = `Saved · level ${E.level + 1}.`;
-  } catch(e){}
+  } catch(e){} finally { saving = false; }
 }
 $("eSave").onclick = () => saveEditor("update");
 $("eSaveLv").onclick = () => saveEditor("level");
@@ -1313,13 +1470,15 @@ Store.on(() => { renderLib();
   if (E.id && Store.items.has(E.id)) renderEditorLevels(); });
 
 /* ================= routing ================= */
+function go(hash){ page = hash; try { location.hash = hash; } catch(e){} route(); }
 function route(){
-  const ed = location.hash === "#editor";
+  const ed = page === "#editor";
   $("vLib").classList.toggle("hidden", ed); $("vEd").classList.toggle("hidden", !ed);
   $("tabLib").setAttribute("aria-pressed", !ed); $("tabEd").setAttribute("aria-pressed", ed);
   if (ed){ requestAnimationFrame(() => { eView.fit(); refreshEditor(); renderPalette(); }); }
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { if (location.hash !== page){ page = location.hash; route(); } });
+document.addEventListener("click", e => { const a = e.target.closest?.('a[href^="#"]'); if (a && Portal.on){ e.preventDefault(); go(a.getAttribute("href")); } });
 route(); refreshEditor(); renderPalette();
 requestAnimationFrame(loop);
 Store.init();

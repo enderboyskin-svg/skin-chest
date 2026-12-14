@@ -193,6 +193,9 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 | 11 | Rutinitas backup mingguan ke Google Drive | Belum |
 | 12 | Pindah ke hosting sendiri | Belum ditentukan, hanya kalau dibutuhkan |
 | 13 | Git di Mac dan salinan kode di GitHub (repo private) | Selesai |
+| 14 | Portal tim: kode akses dan penyimpanan Google Drive (kode dan tes di laptop) | Selesai |
+| 15 | Pasang portal di akun Google pemilik dan tes dengan Drive sungguhan | Selesai |
+| 16 | Pindahkan Enderboy ke portal, buat kode anggota, bagikan link ke tim | Belum |
 
 ## 10. Catatan keputusan
 
@@ -207,6 +210,9 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Landing: yang pecah tombolnya, bukan petinya. Peti terbuka dan kunci membuka halaman. Judul besar di bawah peti dihapus.
 - 14-12-2026 Salinan kode disimpan di GitHub `enderboyskin-svg/skin-chest` sebagai repo private, karena ini web internal studio.
 - 14-12-2026 Unggahan ke GitHub dilakukan lewat web GitHub, bukan GitHub CLI atau GitHub Desktop. Akibatnya riwayat commit di Mac dan di GitHub terpisah, dan file yang berubah perlu diunggah ulang.
+- 14-12-2026 Tim memakai portal Google Apps Script dengan data di Google Drive pemilik, karena tim perlu bisa mengedit tanpa akun Claude. Pilihan lain yang tidak diambil: hosting sendiri dengan Supabase, dan tetap di artifact Claude.
+- 14-12-2026 Akses portal memakai kode per anggota yang bisa dicabut satu per satu. Yang disimpan hanya sidik jari kodenya. Semua anggota boleh menambah, mengedit, dan menghapus skin; hanya pemilik yang mengatur anggota.
+- 14-12-2026 Data utama portal satu file `_skin-chest-data.json` supaya web cepat dibuka. PNG per level di folder skin adalah salinannya.
 
 ## 11. Catatan perubahan
 
@@ -217,3 +223,5 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Tahap 7: landing baru (tombol retak dan pecah, tutup peti terbuka, kunci emas naik lalu membuka). Judul besar di bawah peti dihapus.
 - 14-12-2026 Tahap 8: folder proyek disiapkan untuk Claude Code (README.md, CLAUDE.md, .gitignore). Web dirawat lewat Claude Code, lalu diterbitkan ulang ke artifact yang sama.
 - 14-12-2026 Tahap 13: git disiapkan di folder proyek dengan commit pertama, lalu kelima file diunggah ke repo private GitHub. Kode `index.html` tidak berubah.
+- 14-12-2026 Tahap 14: `portal/Code.gs` dibuat, `index.html` mendapat layar kode akses, jendela Team, sinkronisasi tiap 30 detik, dan perlindungan saat dua orang mengubah skin yang sama. Dites dengan Drive tiruan di laptop.
+- 14-12-2026 Tahap 15: portal versi 1 terbit di Google Apps Script. Masuk, simpan, muat ulang, dan hapus skin sudah dites dengan Drive sungguhan.
