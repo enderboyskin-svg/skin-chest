@@ -3,6 +3,7 @@
 Web database skin Minecraft untuk tim studio: library bersama, level per skin, preview 3D, file 64×64, editor, dan unduhan PNG/ZIP.
 
 - Web tim (artifact Claude): https://claude.ai/artifact/2WvqyYKRE6jnJNq498rrxG
+- Salinan kode (GitHub, private): https://github.com/enderboyskin-svg/skin-chest
 - Rancangan lengkap: `BLUEPRINT.md`
 - Aturan untuk Claude Code: `CLAUDE.md`
 
@@ -32,6 +33,14 @@ Kalau Claude Code bilang tidak bisa menerbitkan langsung: buka chat Claude biasa
 
 Sebelum menutup sesi, ketik:
 `Sebelum selesai, perbarui README.md, CLAUDE.md, dan Catatan perubahan di BLUEPRINT.md sesuai perubahan hari ini, lalu commit.`
+
+## Memperbarui salinan di GitHub
+GitHub tidak ikut berubah otomatis. Setelah ada perubahan yang sudah di-commit:
+1. Buka https://github.com/enderboyskin-svg/skin-chest/upload/main dan pastikan sudah login.
+2. Seret file yang berubah dari folder `skin-chest` ke kotak unggah.
+3. Tulis pesan singkat, lalu klik **Commit changes**. File dengan nama yang sama diganti versi barunya, dan versi lama tetap ada di riwayat.
+
+GitHub hanya menyimpan kode dan dokumen. Skin di database tim tidak ikut, jadi backup ZIP tetap perlu.
 
 ## Merawat data
 - Tambah skin: buka web tim, lalu **+ New skin** atau **Upload PNG** (bisa seret file ke halaman).

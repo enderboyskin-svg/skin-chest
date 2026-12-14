@@ -42,6 +42,13 @@ Cara menerbitkan setelah `index.html` berubah:
 
 Data skin di database **tidak** ikut berubah saat halaman diterbitkan ulang. Jangan pernah menghapus atau menimpa data di database tanpa izin pemilik.
 
+## Salinan kode di GitHub
+- Repo: https://github.com/enderboyskin-svg/skin-chest (private, branch `main`). Jangan mengubahnya jadi public tanpa izin pemilik.
+- Pemilik memilih mengunggah lewat web GitHub. Mac ini tidak memakai GitHub CLI atau GitHub Desktop.
+- Riwayat commit di Mac dan di GitHub terpisah, dan repo lokal tidak punya `remote`. Jangan `git push` atau menyambungkan keduanya tanpa persetujuan pemilik.
+- Cara memperbarui: buka halaman `/upload/main` di repo itu, pemilik menyeret file yang berubah, lalu commit di halaman tersebut.
+- Mengunggah ke GitHub tidak menerbitkan web tim.
+
 ## Aturan kode yang wajib dijaga
 - Data dari database atau file ditampilkan dengan `textContent`, atau di-escape lewat fungsi `esc()` sebelum masuk ke HTML.
 - Model data skin: lihat `BLUEPRINT.md` bagian 4. Tetap baca skin lama (yang hanya punya `png` dan `slim`) sebagai Level 1 lewat `levelsOf()`.
@@ -57,5 +64,6 @@ Data skin di database **tidak** ikut berubah saat halaman diterbitkan ulang. Jan
 2. Perbarui `README.md` (kalau cara pakai berubah), `CLAUDE.md` (kalau aturan atau susunan berubah), serta bagian 9, 10, dan 11 di `BLUEPRINT.md`.
 3. Commit dengan pesan singkat dalam bahasa Indonesia.
 4. Tanyakan ke pemilik apakah mau langsung diterbitkan ke web tim.
+5. Ingatkan pemilik file mana yang perlu diunggah ulang ke GitHub.
 
 Sebelum sesi ditutup, catat semua keputusan hari ini ke ketiga file walaupun belum ada kode yang berubah, lalu commit.

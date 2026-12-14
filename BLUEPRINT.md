@@ -192,6 +192,7 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 | 10 | Bagikan ke tim lewat Share dan tentukan level akses | Belum |
 | 11 | Rutinitas backup mingguan ke Google Drive | Belum |
 | 12 | Pindah ke hosting sendiri | Belum ditentukan, hanya kalau dibutuhkan |
+| 13 | Git di Mac dan salinan kode di GitHub (repo private) | Selesai |
 
 ## 10. Catatan keputusan
 
@@ -204,6 +205,8 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Level disimpan sebagai daftar di dalam dokumen skin (bukan dokumen terpisah), supaya satu kartu berisi semua level dan urutannya mudah diatur. Maksimal 30 level per skin.
 - 14-12-2026 Perawatan lanjutan lewat Claude Code di folder `skin-chest`. Kode tetap satu file `index.html` supaya bisa diterbitkan ulang ke artifact yang sama.
 - 14-12-2026 Landing: yang pecah tombolnya, bukan petinya. Peti terbuka dan kunci membuka halaman. Judul besar di bawah peti dihapus.
+- 14-12-2026 Salinan kode disimpan di GitHub `enderboyskin-svg/skin-chest` sebagai repo private, karena ini web internal studio.
+- 14-12-2026 Unggahan ke GitHub dilakukan lewat web GitHub, bukan GitHub CLI atau GitHub Desktop. Akibatnya riwayat commit di Mac dan di GitHub terpisah, dan file yang berubah perlu diunggah ulang.
 
 ## 11. Catatan perubahan
 
@@ -213,3 +216,4 @@ Seminggu sekali, tekan Download all (ZIP) lalu simpan di Google Drive studio. ZI
 - 14-12-2026 Tahap 6: level per skin di kartu (badge dan ◀ ▶), detail (tab, tambah, ganti nama, pindah, hapus, unduh), editor (pilih level, Save level, Save as new level), dan ZIP per folder.
 - 14-12-2026 Tahap 7: landing baru (tombol retak dan pecah, tutup peti terbuka, kunci emas naik lalu membuka). Judul besar di bawah peti dihapus.
 - 14-12-2026 Tahap 8: folder proyek disiapkan untuk Claude Code (README.md, CLAUDE.md, .gitignore). Web dirawat lewat Claude Code, lalu diterbitkan ulang ke artifact yang sama.
+- 14-12-2026 Tahap 13: git disiapkan di folder proyek dengan commit pertama, lalu kelima file diunggah ke repo private GitHub. Kode `index.html` tidak berubah.
